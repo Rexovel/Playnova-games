@@ -1,0 +1,514 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>REXOVEL GAMES | Play Beyond Limits</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --gold: #e9bd65;
+  --bg: #090909;
+  --card: #151515;
+  --muted: #999;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  background:var(--bg);
+  color:white;
+  font-family:Inter,Arial,sans-serif;
+}
+
+button { cursor:pointer; font-family:inherit; }
+
+header {
+  height:75px;
+  padding:0 7%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#101010;
+  border-bottom:1px solid #28221a;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo {
+  font-family:Orbitron,sans-serif;
+  font-size:23px;
+  font-weight:800;
+  color:var(--gold);
+  letter-spacing:2px;
+}
+
+nav { display:flex; gap:28px; align-items:center; }
+
+nav a {
+  color:#ddd;
+  text-decoration:none;
+  font-size:14px;
+  transition:.3s;
+}
+
+nav a:hover { color:var(--gold); }
+
+.btn {
+  background:var(--gold);
+  color:#111;
+  border:0;
+  border-radius:6px;
+  padding:12px 22px;
+  font-weight:800;
+  transition:.3s;
+}
+
+.btn:hover {
+  transform:translateY(-3px);
+  box-shadow:0 5px 25px #e9bd6540;
+}
+
+.menu-btn {
+  display:none;
+  color:var(--gold);
+  background:none;
+  border:0;
+  font-size:27px;
+}
+
+.hero {
+  min-height:570px;
+  display:flex;
+  align-items:center;
+  padding:70px 8%;
+  background:
+  linear-gradient(90deg,#090909 8%,#090909d9 48%,#09090940),
+  url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1600')
+  center/cover;
+}
+
+.hero-content { max-width:650px; }
+
+.tag {
+  color:var(--gold);
+  letter-spacing:4px;
+  font-size:12px;
+  font-weight:800;
+}
+
+.hero h1 {
+  font-family:Orbitron,sans-serif;
+  font-size:clamp(40px,7vw,75px);
+  line-height:1.15;
+  margin:22px 0;
+}
+
+.hero h1 span { color:var(--gold); }
+
+.hero p {
+  color:#bbb;
+  line-height:1.8;
+  max-width:500px;
+  margin-bottom:28px;
+}
+
+.section {
+  padding:75px 8%;
+}
+
+.section-title {
+  font-family:Orbitron,sans-serif;
+  font-size:28px;
+  margin-bottom:12px;
+}
+
+.section-sub {
+  color:var(--muted);
+  margin-bottom:35px;
+  line-height:1.6;
+}
+
+.games {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+
+.game-card {
+  background:var(--card);
+  border:1px solid #292929;
+  border-radius:12px;
+  overflow:hidden;
+  transition:.3s;
+}
+
+.game-card:hover {
+  transform:translateY(-7px);
+  border-color:var(--gold);
+}
+
+.game-card img {
+  width:100%;
+  height:190px;
+  object-fit:cover;
+}
+
+.game-info { padding:20px; }
+
+.game-info h3 {
+  font-family:Orbitron,sans-serif;
+  font-size:17px;
+  margin-bottom:10px;
+}
+
+.game-info p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  min-height:42px;
+}
+
+.game-info button { margin-top:17px; }
+
+.feature {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  align-items:center;
+  background:#12110e;
+}
+
+.feature img {
+  width:100%;
+  border-radius:12px;
+  border:1px solid #44351c;
+}
+
+.feature h2 {
+  font-family:Orbitron,sans-serif;
+  font-size:35px;
+  color:var(--gold);
+  margin:18px 0;
+}
+
+.feature p {
+  color:#aaa;
+  line-height:1.8;
+  margin-bottom:24px;
+}
+
+.rewards {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.reward {
+  padding:28px 15px;
+  text-align:center;
+  background:var(--card);
+  border:1px solid #292929;
+  border-radius:10px;
+}
+
+.reward .emoji { font-size:35px; }
+
+.reward h3 { margin:15px 0 8px; }
+
+.reward p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+}
+
+footer {
+  text-align:center;
+  padding:40px 15px;
+  border-top:1px solid #292929;
+  color:#888;
+  line-height:2;
+  font-size:13px;
+}
+
+footer strong { color:var(--gold); }
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:#000d;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+
+.modal-box {
+  background:#171717;
+  border:1px solid var(--gold);
+  border-radius:12px;
+  padding:30px;
+  width:100%;
+  max-width:390px;
+}
+
+.modal-box h2 {
+  color:var(--gold);
+  font-family:Orbitron,sans-serif;
+  margin-bottom:20px;
+}
+
+.modal-box input {
+  width:100%;
+  padding:14px;
+  margin:9px 0;
+  background:#252525;
+  color:white;
+  border:1px solid #444;
+  border-radius:6px;
+}
+
+.modal-box .btn { width:100%; margin-top:12px; }
+
+.close {
+  float:right;
+  background:none;
+  border:0;
+  color:white;
+  font-size:24px;
+}
+
+#message {
+  color:var(--gold);
+  font-size:13px;
+  margin-top:12px;
+}
+
+@media(max-width:800px) {
+  header { padding:0 5%; }
+  .menu-btn { display:block; }
+
+  nav {
+    display:none;
+    position:absolute;
+    top:75px;
+    left:0;
+    width:100%;
+    padding:25px;
+    background:#111;
+    flex-direction:column;
+    align-items:stretch;
+    gap:22px;
+  }
+
+  nav.show { display:flex; }
+
+  .games { grid-template-columns:1fr 1fr; }
+  .feature { grid-template-columns:1fr; }
+  .rewards { grid-template-columns:1fr; }
+}
+
+@media(max-width:480px) {
+  .games { grid-template-columns:1fr; }
+  .hero { min-height:500px; padding:55px 7%; }
+  .section { padding:55px 6%; }
+  .section-title { font-size:23px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">REXOVEL</div>
+
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+  <nav id="nav">
+    <a href="#home" onclick="toggleMenu()">Home</a>
+    <a href="#games" onclick="toggleMenu()">Games</a>
+    <a href="#life" onclick="toggleMenu()">Rexovel Life</a>
+    <a href="#rewards" onclick="toggleMenu()">Rewards</a>
+    <button class="btn" onclick="openModal()">Login / Join</button>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="tag">WELCOME TO THE NEXT LEVEL</div>
+
+    <h1>PLAY <span>BEYOND</span> LIMITS.</h1>
+
+    <p>
+      Enter the world of REXOVEL GAMES.
+      Discover exciting adventures, explore new worlds
+      and create your own gaming journey.
+    </p>
+
+    <a href="#games">
+      <button class="btn">EXPLORE GAMES →</button>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="games">
+  <h2 class="section-title">OUR GAME UNIVERSE</h2>
+  <p class="section-sub">Discover games. Experience adventures.</p>
+
+  <div class="games">
+
+    <article class="game-card">
+      <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=700" alt="Rexovel Life">
+      <div class="game-info">
+        <h3>REXOVEL LIFE</h3>
+        <p>Explore a huge open world and create your own story.</p>
+        <button class="btn" onclick="showGame('REXOVEL LIFE')">Explore Game</button>
+      </div>
+    </article>
+
+    <article class="game-card">
+      <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?w=700" alt="Adventure">
+      <div class="game-info">
+        <h3>ADVENTURE X</h3>
+        <p>Discover exciting challenges and adventures.</p>
+        <button class="btn" onclick="showGame('ADVENTURE X')">Coming Soon</button>
+      </div>
+    </article>
+
+    <article class="game-card">
+      <img src="https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?w=700" alt="Racing">
+      <div class="game-info">
+        <h3>RACING WORLD</h3>
+        <p>Experience exciting racing challenges.</p>
+        <button class="btn" onclick="showGame('RACING WORLD')">Coming Soon</button>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section feature" id="life">
+  <div>
+    <div class="tag">OUR FIRST BIG PROJECT</div>
+    <h2>REXOVEL LIFE</h2>
+
+    <p>
+      A new open world action adventure.
+      Explore a modern city, customize your character,
+      complete missions and connect with other players.
+
+      Tamil + English communication.
+    </p>
+
+    <button class="btn" onclick="showGame('REXOVEL LIFE')">
+      DISCOVER MORE →
+    </button>
+  </div>
+
+  <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900"
+       alt="Open world game environment">
+</section>
+
+<section class="section" id="rewards">
+  <h2 class="section-title">PLAYER REWARDS</h2>
+  <p class="section-sub">Play, progress and achieve more.</p>
+
+  <div class="rewards">
+
+    <div class="reward">
+      <div class="emoji">🏆</div>
+      <h3>Achievements</h3>
+      <p>Complete challenges and collect achievements.</p>
+    </div>
+
+    <div class="reward">
+      <div class="emoji">⭐</div>
+      <h3>Player Points</h3>
+      <p>Earn demo points through future game missions.</p>
+    </div>
+
+    <div class="reward">
+      <div class="emoji">👑</div>
+      <h3>Leaderboard</h3>
+      <p>Compete with players and reach the top.</p>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <strong>REXOVEL GAMES</strong>
+  <p>Play Beyond Limits.</p>
+  <p>© 2026 REXOVEL GAMES. All Rights Reserved.</p>
+  <p>Built for gamers, by gamers.</p>
+</footer>
+
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <button class="close" onclick="closeModal()">×</button>
+
+    <h2>PLAYER LOGIN</h2>
+
+    <input type="text" id="playerName" placeholder="Enter your name">
+    <input type="email" id="playerEmail" placeholder="Enter your email">
+
+    <button class="btn" onclick="joinPlayer()">JOIN REXOVEL</button>
+
+    <p id="message"></p>
+  </div>
+</div>
+
+<script>
+function toggleMenu() {
+  document.getElementById("nav").classList.toggle("show");
+}
+
+function openModal() {
+  document.getElementById("loginModal").style.display="flex";
+}
+
+function closeModal() {
+  document.getElementById("loginModal").style.display="none";
+}
+
+function joinPlayer() {
+  const name = document.getElementById("playerName").value.trim();
+  const email = document.getElementById("playerEmail").value.trim();
+  const message = document.getElementById("message");
+
+  if(!name || !email || !email.includes("@")) {
+    message.textContent="Please enter a valid name and email.";
+    return;
+  }
+
+  message.textContent="Welcome, " + name + "! Demo preview only. Account registration is not connected yet.";
+}
+
+function showGame(name) {
+  if(name === "REXOVEL LIFE") {
+    alert("REXOVEL LIFE is under development. Coming Soon!");
+  } else {
+    alert(name + " is coming soon!");
+  }
+}
+
+window.onclick = function(event) {
+  const modal = document.getElementById("loginModal");
+  if(event.target === modal) closeModal();
+};
+</script>
+
+</body>
+</html>
