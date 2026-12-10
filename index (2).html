@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>REXOVEL LIFE</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10131b;font-family:Arial,sans-serif;touch-action:none}
+canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none;color:white}
+#brand{position:absolute;top:14px;left:14px;font-weight:900;letter-spacing:2px;color:#f4c44e;text-shadow:0 2px 8px #000;font-size:18px}
+#mission{position:absolute;top:48px;left:14px;background:#101722cc;border:1px solid #d9aa3e;border-radius:10px;padding:9px 12px;font-size:12px;max-width:230px}
+#coins{position:absolute;top:14px;right:14px;background:#101722dd;border:1px solid #d9aa3e;border-radius:20px;padding:8px 12px;color:#ffd66a;font-weight:bold}
+#hint{position:absolute;top:104px;left:14px;color:#fff;background:#0008;padding:7px 10px;border-radius:8px;font-size:12px}
+#joystick{position:absolute;left:22px;bottom:26px;width:122px;height:122px;border-radius:50%;background:#ffffff20;border:2px solid #ffffff77;pointer-events:auto}
+#stick{position:absolute;width:52px;height:52px;border-radius:50%;background:#f4c44ecc;border:2px solid white;left:33px;top:33px}
+.controls{position:absolute;right:18px;bottom:24px;display:grid;grid-template-columns:repeat(2,66px);gap:10px;pointer-events:auto}
+.ctrl{width:66px;height:58px;border-radius:15px;border:1px solid #f3ca62;background:#111c;color:white;font-weight:bold;font-size:12px}
+#interact{position:absolute;right:24px;bottom:164px;width:94px;height:46px;border-radius:14px;background:#d5a52f;color:#17120a;border:0;font-weight:bold;display:none;pointer-events:auto}
+#toast{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#111e;color:#fff;border:1px solid #f2c14d;border-radius:14px;padding:14px 18px;text-align:center;max-width:85%;display:none}
+#start{position:fixed;inset:0;background:linear-gradient(#090d18dd,#10131bee),radial-gradient(circle at center,#5c4824,#111);display:flex;align-items:center;justify-content:center;color:white;z-index:5}
+.panel{width:min(88%,390px);padding:28px 22px;text-align:center;border:1px solid #d5a52f;border-radius:22px;background:#111923ee;box-shadow:0 20px 70px #000}
+.panel h1{color:#f4c44e;letter-spacing:3px;margin:0 0 8px}.panel p{color:#d5d9e2;line-height:1.5;font-size:14px}
+#play{background:#d5a52f;color:#16120a;border:0;border-radius:12px;padding:14px 30px;font-weight:900;font-size:16px;margin-top:10px}
+.small{font-size:11px;color:#aeb5c3}
+@media(min-width:800px){#joystick{width:140px;height:140px}#stick{left:42px;top:42px}.controls{right:35px;bottom:30px}}
+</style>
+</head>
+<body>
+<div id="start"><div class="panel"><h1>REXOVEL LIFE</h1><p>Welcome to REX CITY.<br>Play as VELAN, explore the city and meet SHERU BHAI.</p><button id="play">PLAY GAME</button><p class="small">Prototype 0.1 · Mobile + Desktop</p></div></div>
+<div id="hud">
+ <div id="brand">REXOVEL LIFE</div>
+ <div id="mission">MISSION 01<br><b>Meet Sheru Bhai</b><br>Find the white lion near the golden plaza.</div>
+ <div id="coins">🪙 <span id="coinval">100</span></div>
+ <div id="hint">Move: joystick / WASD · Jump: button / Space</div>
+ <div id="joystick"><div id="stick"></div></div>
+ <button id="interact">TALK</button>
+ <div class="controls"><button class="ctrl" id="jump">JUMP</button><button class="ctrl" id="run">RUN</button></div>
+ <div id="toast"></div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc6e5);
+scene.fog = new THREE.Fog(0x9bc6e5, 65, 230);
+const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, .1, 500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xdceeff,0x526044,2.0));
+const sun = new THREE.DirectionalLight(0xffe4b3,2.2); sun.position.set(-35,65,30); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+
+const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+const groundMat=mat(0x55734e), roadMat=mat(0x30343b), lineMat=mat(0xf2d47c), glassMat=new THREE.MeshStandardMaterial({color:0x7fa9bd,metalness:.25,roughness:.25});
+function box(parent,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;parent.add(m);return m}
+const ground= new THREE.Mesh(new THREE.PlaneGeometry(260,260),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// Roads and plaza
+box(scene,18,.08,240,roadMat,0,.04,0);box(scene,240,.08,16,roadMat,0,.045,-12);
+for(let z=-110;z<120;z+=12) box(scene,.18,.025,5,lineMat,0,.1,z);
+const plaza=box(scene,34,.12,28,mat(0xb7a88b),18,.12,-22);
+for(let i=0;i<7;i++){const x=-42+i*14; const height=10+(i%3)*7;const b=box(scene,10,height,10,mat([0x9babb4,0xc7b8a1,0x777f91][i%3]),x,height/2,-43);box(scene,10.1,.5,10.1,mat(0x353b48),x,height+0.15,-43);for(let yy=2;yy<height-1;yy+=3)for(let xx=-3;xx<=3;xx+=3)box(scene,.9,1.2,.08,glassMat,x+xx,yy,-37.94);}
+for(let i=0;i<9;i++){const x=-48+i*12;box(scene,5,5,6,mat(0xc9b99c),x,2.5,35);box(scene,5.2,.35,6.2,mat(0x714a39),x,5.1,35);box(scene,1.3,2,.12,mat(0x4a3429),x,1,31.9);}
+function tree(x,z){const trunk= new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,8),mat(0x62442b));trunk.position.set(x,1.5,z);scene.add(trunk);sphere(scene,2.2,mat(0x2d693c),x,4,z,1,1.1,1)}
+for(let i=0;i<26;i++){tree(-65+(i%7)*19,-75+Math.floor(i/7)*35)}
+// VELAN simple stylized human
+const velan=new THREE.Group();scene.add(velan);velan.position.set(0,0,22);
+const skin=mat(0xb9784f),blue=mat(0x244b82),dark=mat(0x20232b);
+box(velan,.9,1.35,.48,blue,0,1.45,0);
+sphere(velan,.42,skin,0,2.45,0,1,1.1,.9);
+sphere(velan,.12,dark,-.16,2.5,.36);sphere(velan,.12,dark,.16,2.5,.36);
+box(velan,.28,.95,.32,dark,-.27,.48,0);box(velan,.28,.95,.32,dark,.27,.48,0);
+box(velan,.25,1,.28,skin,-.62,1.48,0);box(velan,.25,1,.28,skin,.62,1.48,0);
+// Sheru Bhai lion NPC, intentionally stylized using built-in geometry
+const sheru=new THREE.Group();scene.add(sheru);sheru.position.set(20,0,-22);
+const white=mat(0xf0eee5),mane=mat(0xe8e2d5),gold=new THREE.MeshStandardMaterial({color:0xc69a35,metalness:.72,roughness:.28}),black=mat(0x10131b,.25);
+sphere(sheru,.9,mane,0,2.35,0,1.05,1.12,.8); // mane
+sphere(sheru,.61,white,0,2.45,.32,1,1.05,.8); // face
+sphere(sheru,.2,white,-.58,2.35,.1);sphere(sheru,.2,white,.58,2.35,.1);
+sphere(sheru,.18,white,0,2.18,.72,1.35,.75,.7);sphere(sheru,.12,black,0,2.27,.86,1,.7,.7);
+sphere(sheru,.07,black,-.22,2.55,.83);sphere(sheru,.07,black,.22,2.55,.83);
+box(sheru,.72,.14,.16,black,0,2.68,.72);box(sheru,.12,.24,.14,black,-.34,2.67,.72);box(sheru,.12,.24,.14,black,.34,2.67,.72);
+box(sheru,.92,1.15,.48,white,0,1.1,0); // suit
+box(sheru,.12,.95,.5,gold,0,1.1,.255);
+box(sheru,.24,.9,.25,white,-.62,1.2,0);box(sheru,.24,.9,.25,white,.62,1.2,0);
+box(sheru,.28,.75,.32,dark,-.28,.38,0);box(sheru,.28,.75,.32,dark,.28,.38,0);
+const chain=new THREE.Mesh(new THREE.TorusGeometry(.31,.035,8,32,Math.PI),gold);chain.rotation.x=Math.PI/2;chain.position.set(0,1.65,.28);sheru.add(chain);
+sphere(sheru,.13,gold,0,1.42,.32,1,1.3,.35);
+sheru.userData.label='SHERU BHAI';
+
+// Decorative parked cars
+function car(x,z,color){const g=new THREE.Group();scene.add(g);box(g,3,.8,5,mat(color),0,.65,0);box(g,2.5,.8,2.4,glassMat,0,1.35,-.2);for(const xx of [-1.35,1.35])for(const zz of [-1.6,1.6]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,16),black);w.rotation.z=Math.PI/2;w.position.set(xx,.4,zz);g.add(w)}g.position.set(x,0,z);return g}
+car(-8,8,0xd9b12f);car(8,-4,0xe8e8e8);car(31,-8,0x29364d);
+
+// Controls
+let moveX=0,moveY=0,keys={},running=false,canJump=true,coins=100,started=false,met=false;
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');
+let joyActive=false,joyRect;
+function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=38,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}stick.style.left=(r.width/2-26+dx)+'px';stick.style.top=(r.height/2-26+dy)+'px';moveX=dx/max;moveY=dy/max}
+joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e)});
+function resetJoy(){joyActive=false;moveX=moveY=0;stick.style.left='33px';stick.style.top='33px'}
+joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.getElementById('run').onpointerdown=()=>running=true;document.getElementById('run').onpointerup=()=>running=false;
+document.getElementById('jump').onclick=jump;
+function jump(){if(canJump){velY=.19;canJump=false}}
+let velY=0,camAngle=0;
+const interact=document.getElementById('interact'),toast=document.getElementById('toast');
+function showToast(t){toast.innerHTML=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',3500)}
+interact.onclick=()=>{if(!met){met=true;coins+=100;document.getElementById('coinval').textContent=coins;document.getElementById('mission').innerHTML='MISSION COMPLETE<br><b>Welcome to REX CITY!</b><br>Reward: +100 coins';showToast('SHERU BHAI: “Vanakkam VELAN! Welcome to REX CITY.”<br><br>Mission complete · +100 coins')}else showToast('SHERU BHAI: “City-ya enjoy pannu, VELAN!”')};
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';showToast('Find SHERU BHAI at the golden plaza!')};
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
+ if(started){
+  const ix=moveX||((keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0));
+  const iz=moveY||((keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0));
+  const len=Math.hypot(ix,iz);if(len>.05){const speed=(running?10:6)*dt;velan.position.x+=(ix/Math.max(1,len))*speed;velan.position.z+=(iz/Math.max(1,len))*speed;velan.rotation.y=Math.atan2(ix,iz);}
+  velY-=.55*dt;velan.position.y+=velY;if(velan.position.y<=0){velan.position.y=0;velY=0;canJump=true}
+  velan.position.x=THREE.MathUtils.clamp(velan.position.x,-105,105);velan.position.z=THREE.MathUtils.clamp(velan.position.z,-105,105);
+  const dist=velan.position.distanceTo(sheru.position);interact.style.display=dist<7?'block':'none';
+  const target=new THREE.Vector3(velan.position.x,velan.position.y+3.5,velan.position.z+7.5);
+  camera.position.lerp(target,.09);camera.lookAt(velan.position.x,velan.position.y+1.5,velan.position.z);
+ }
+ renderer.render(scene,camera);
+}
+camera.position.set(0,5,32);camera.lookAt(0,1,20);animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body>
+</html>
